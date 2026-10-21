@@ -33,7 +33,7 @@ export const profile = {
   email: "r.kumar01@hotmail.com",
   github: "https://github.com/Analyst-Ninja",
   linkedin: "https://www.linkedin.com/in/analyst-ninja/",
-  resume: "/assets/Rohit-Kumar-Resume-20260920.pdf",
+  resume: "/assets/Rohit-Kumar-Resume-20261021.pdf",
   photo: "/assets/profile-pic.png",
 };
 
@@ -92,7 +92,12 @@ export const experience: Role[] = [
       },
       {
         metric: "100+ TB governed",
-        text: "Operationalised data governance with Great Expectations across 95%+ of feeds, with CloudWatch dashboards giving stakeholders one view of data health.",
+        text: "Operationalised data quality and governance with Great Expectations across 95%+ of feeds, with CloudWatch dashboards giving stakeholders one view of data health and faster debugging.",
+      },
+      {
+        metric: "−95% index build",
+        text: "Improved DB indexing for unstructured data on pgvector, enabling fast similarity search and cutting index build time by ~95% for agentic-AI workloads.",
+        tag: "Data × AI",
       },
       {
         metric: "−50% data prep",
@@ -108,14 +113,14 @@ export const experience: Role[] = [
   },
   {
     kicker: "Earlier",
-    role: "Deputy Manager",
+    role: "Data Engineer",
     company: "Axis Bank",
     period: "Jul 2022 — Apr 2025",
     location: "Mumbai",
     highlights: [
       {
         metric: "−40% repeats",
-        text: "Designed ETL pipelines and a self-service dashboard for 16 product lines to automate repeat-complaint detection, saving 72 hours a month.",
+        text: "Designed batch data pipelines and a self-service dashboard for 16 product lines to automate repeat-complaint detection, saving 72 hours a month.",
       },
       {
         metric: "−52% missing income",
@@ -126,7 +131,7 @@ export const experience: Role[] = [
 ];
 
 export const awards = [
-  { title: "IM'PACT Award — Lead with Curiosity · DB indexing", org: "Moody's", date: "Sep 2026", body: "For improving DB indexing use cases — helping the team index a large volume of unstructured data with pgvector." },
+  { title: "IM'PACT Award — Lead with Curiosity · DB indexing", org: "Moody's", date: "Sep 2026", body: "For optimizing DB indexing for agentic AI on pgvector — cutting document insert time from 2 days to ~90 minutes." },
   { title: "IM'PACT Award — Lead with Curiosity", org: "Moody's", date: "Sep 2026", body: "For leading application-level APIs that integrated CLEANews with internal systems, beyond core data-engineering scope." },
   { title: "Platinum Learner Award (2×)", org: "Axis Bank · BIU", date: "Mar 2025", body: "Top learners in the Business Intelligence Unit, FY'24 and FY'25." },
   { title: "Star Award", org: "Axis Bank · BIU", date: "Nov 2023", body: "Repeat-complaint insights that cut bank-wide repeats by 40%." },
