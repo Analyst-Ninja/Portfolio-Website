@@ -1,7 +1,7 @@
 // Single source of truth for all site content. Components import from here —
 // do not hardcode copy into components.
 
-export type Accent = "gold" | "vector" | "feeds" | "lake" | "stream" | "airflow" | "api" | "realtime" | "product";
+export type Accent = "gold" | "vector" | "feeds" | "lake" | "stream" | "airflow" | "api" | "realtime" | "product" | "ai";
 
 export interface Project {
   slug: string;
@@ -11,10 +11,13 @@ export interface Project {
   summary: string;
   highlights: string[];
   stack: string[];
-  repo: string;
+  /** Omit for private repos: the card shows "Private repo" instead of a link. */
+  repo?: string;
   live?: string;
   demo?: string;
   caseStudy?: string;
+  /** Small highlight chip next to the status, e.g. "New". */
+  badge?: string;
   accent: Accent;
 }
 
@@ -161,7 +164,7 @@ export const stackGroups = [
   { title: "Store & Query", items: ["Apache Iceberg", "S3", "Athena", "Redshift", "PostgreSQL", "MongoDB", "Cassandra"] },
   { title: "Orchestrate & Ship", items: ["Airflow", "Step Functions", "ECS Fargate", "Lambda", "EMR", "Docker", "Terraform", "GitHub Actions"] },
   { title: "Quality & Services", items: ["Great Expectations", "CloudWatch", "Java", "Spring Boot", "FastAPI"] },
-  { title: "AI & ML", items: ["MCP", "LangChain", "LangGraph", "SageMaker", "LightGBM", "SHAP"] },
+  { title: "AI & ML", items: ["MCP", "Google ADK", "LangChain", "LangGraph", "LiteLLM", "Ollama", "SageMaker", "LightGBM", "SHAP"] },
 ];
 
 const DRIVE_DEMO = "https://drive.google.com/file/d/1aEpKgX1khqUPq_JM3LWMTab1W3VlxxYV/view";
@@ -173,17 +176,34 @@ export const projects: Project[] = [
     status: "Flagship",
     year: "2026",
     summary:
-      "A stock-research data platform built solo — the full stack an investment data team runs: ingestion, a dbt warehouse, an ML ranking model, and the AWS infrastructure that runs it unattended.",
+      "A stock-research data platform built solo — the full stack an investment data team runs: ingestion, a dbt warehouse, an ML model that emits explained BUY / SELL / HOLD decisions, paper trading on Alpaca, and an MCP server so AI agents can query it — all running unattended on AWS.",
     highlights: [
       "26 years of prices and SEC filings for all 503 S&P 500 companies",
-      "dbt bronze → silver → gold warehouse: 20 models, 237 tests",
-      "Step Functions + Fargate on a schedule, all declared in Terraform",
+      "dbt bronze → silver → gold warehouse (20 models, 237 tests), run by Step Functions + Fargate in Terraform",
+      "Decisions trade on paper via Alpaca; an MCP server lets AI agents query the gold layer",
     ],
-    stack: ["Python", "dbt", "PostgreSQL", "LightGBM", "SHAP", "Docker", "Terraform", "AWS", "GitHub Actions"],
+    stack: ["Python", "dbt", "PostgreSQL", "LightGBM", "SHAP", "MCP", "Alpaca", "Docker", "Terraform", "AWS", "GitHub Actions"],
     repo: "https://github.com/Analyst-Ninja/aurum",
     demo: DRIVE_DEMO,
     caseStudy: "/projects/aurum",
     accent: "gold",
+  },
+  {
+    slug: "showrunner",
+    title: "Showrunner",
+    status: "Completed",
+    badge: "New",
+    year: "2026",
+    summary:
+      "Topic in, explainer video out. Two Google ADK agent graphs research, write, review, voice, storyboard and render a narrated, animated video, and a local app keeps a human approval step in the loop.",
+    highlights: [
+      "Two Google ADK 2.x agent graphs with 15 LLM roles, reviewer fan-out and self-repair loops",
+      "28 reels rendered end to end, ~5 min median from approved script to MP4",
+      "Vision-LLM frame review re-composes weak scenes and keeps the best pass",
+    ],
+    stack: ["Google ADK", "LiteLLM", "Ollama", "Claude", "HyperFrames", "FastAPI", "React", "MongoDB"],
+    caseStudy: "/projects/showrunner",
+    accent: "ai",
   },
   {
     slug: "pgvector-benchmark",
@@ -371,19 +391,30 @@ export const caseStudies = {
           "All infrastructure in Terraform, applied by GitHub Actions (OIDC) on merge to main.",
         ],
       },
+      {
+        id: "serve",
+        title: "Serve & trade",
+        points: [
+          "Model decisions become Alpaca paper orders, tracked in a local ledger with snapshots and a watch mode.",
+          "Backtests are cross-checked across vectorbt, backtrader and Lumibot so no single engine's quirks go unnoticed.",
+          "A FastMCP server (stdio or streamable HTTP) gives AI agents read-only SQL, table discovery, decisions and symbol scoring.",
+          "Hosted MCP runs on a small EC2 box with no public ingress — reached through an SSM port-forward.",
+        ],
+      },
     ],
     decisions: [
       { title: "Tests before models", body: "237 data tests run on every build so bad data is caught upstream, not discovered in a backtest." },
       { title: "Structural safety", body: "Training is a separate state machine step that only runs after a green dbt build — not a convention, a constraint." },
       { title: "Honest evaluation", body: "Holdout data is kept apart from model selection, and backtests include anti-overfitting checks. The model is early-stage; the platform around it is built properly." },
+      { title: "Paper, never real money", body: "Decisions trade only on an Alpaca paper account. The signal is weak (holdout IC 0.007) and every decision output says so." },
       { title: "Free & portable", body: "Every data source is free and nothing is vendor-locked — the whole platform is reproducible from the repo." },
     ],
-    stack: ["Python 3.12", "uv", "pandas", "SQLAlchemy", "Pydantic", "dbt", "PostgreSQL (RDS)", "LightGBM", "scikit-learn", "SHAP", "Docker", "ECR", "ECS Fargate", "Step Functions", "EventBridge", "SNS", "Terraform", "GitHub Actions", "SonarQube"],
+    stack: ["Python 3.12", "uv", "pandas", "SQLAlchemy", "Pydantic", "dbt", "PostgreSQL (RDS)", "LightGBM", "scikit-learn", "SHAP", "Docker", "ECR", "ECS Fargate", "Step Functions", "EventBridge", "SNS", "Terraform", "GitHub Actions", "SonarQube", "FastMCP", "Alpaca (paper)", "vectorbt", "backtrader", "EC2"],
   },
 };
 
 // ---------- Project case studies (/projects/[slug]) ----------
-// AURUM keeps its own page above; these four share one template.
+// AURUM keeps its own page above; these share one template.
 
 export interface Impact {
   value: number;
@@ -403,6 +434,8 @@ export interface Comparison {
 
 export interface Visual {
   title: string;
+  // 9:16 frames (e.g. video stills) render narrower, four to a row.
+  portrait?: boolean;
   caption: string;
   // `dark` is optional: screenshots that only exist in one theme use `light` for both.
   light: string;
@@ -410,6 +443,15 @@ export interface Visual {
   width: number;
   height: number;
   href?: string;
+}
+
+export interface Showcase {
+  eyebrow: string;
+  title: string;
+  caption: string;
+  video: string;
+  poster: string;
+  facts: { label: string; value: string }[];
 }
 
 export interface ProjectCaseStudy {
@@ -421,8 +463,11 @@ export interface ProjectCaseStudy {
   problem: string;
   // Accent colour per theme, applied through CSS vars on the page root.
   accent: { light: string; dark: string };
-  repo: string;
+  // Omit for private repos: the hero shows a "Private repo" badge instead.
+  repo?: string;
   architecture: { html: string; dark: string; light: string; note: string };
+  // Optional real output, shown in a phone frame right after Impact.
+  showcase?: Showcase;
   impact: Impact[];
   comparisons: Comparison[];
   stages: { id: string; title: string; points: string[] }[];
@@ -432,6 +477,155 @@ export interface ProjectCaseStudy {
 }
 
 export const projectCaseStudies: ProjectCaseStudy[] = [
+  {
+    slug: "showrunner",
+    title: "Showrunner",
+    kicker: "Agentic AI · Google ADK",
+    year: "2026",
+    oneLiner: "Type a topic. Get a researched, narrated, animated explainer — reviewed by agents, approved by you.",
+    problem:
+      "A good three-minute technical explainer is eight crafts at once: research, a tight script, voiceover, a storyboard, animated scenes, captions, music and a loudness pass. I made the first reel by hand, step by step, then turned every step into code. I built two Google ADK agent graphs that do each step the way a careful editor would — grounded research, parallel reviewers, word-synced scenes, render checks and a vision review of the finished frames — plus a local app that runs both and keeps a human approval step in the loop.",
+    accent: { light: "#a21caf", dark: "#e879f9" },
+    architecture: {
+      html: "/projects/showrunner/showrunner-architecture.html",
+      dark: "/projects/showrunner/architecture-dark.png",
+      light: "/projects/showrunner/architecture-light.png",
+      note: "One local app over two Google ADK 2.x Workflow graphs. scriptwriter hands a reviewed script.json to videogen; a LiteLLM router picks a local or frontier model per agent role.",
+    },
+    impact: [
+      { value: 28, label: "Reels rendered", context: "end to end, from script to MP4" },
+      { value: 5, prefix: "~", suffix: " min", label: "Script → MP4", context: "median for a ~3-min 9:16 reel" },
+      { value: 15, label: "LLM agent roles", context: "across two Google ADK graphs" },
+      { value: 261, label: "Automated tests", context: "113 writer · 87 video · 61 app" },
+    ],
+    showcase: {
+      eyebrow: "See it in action",
+      title: "Real output, untouched.",
+      caption:
+        "\"Your Spark query never runs as written\" — scripted by the scriptwriter agents, then voiced, storyboarded and rendered by videogen. Seven of its ten scenes were authored as freeform HTML by an LLM, then checked, repaired and reviewed frame by frame.",
+      video: "/projects/showrunner/reel.mp4",
+      poster: "/projects/showrunner/reel-poster.jpg",
+      facts: [
+        { label: "Length", value: "2:59 · 9:16" },
+        { label: "Scenes", value: "10 · 7 LLM-authored" },
+        { label: "Review passes", value: "3, best kept" },
+        { label: "Loudness", value: "−15.1 LUFS" },
+      ],
+    },
+    comparisons: [
+      {
+        title: "Agents grade their own work",
+        caption: "Vision-LLM frame review, mean scene score out of 5: the first render vs the pass Showrunner kept.",
+        rows: [
+          { label: "Best run · first pass", value: 3.0, display: "3.0" },
+          { label: "Best run · kept pass", value: 3.9, display: "3.9", highlight: true },
+          { label: "14 runs · first pass (avg)", value: 3.67, display: "3.67" },
+          { label: "14 runs · kept pass (avg)", value: 3.91, display: "3.91", highlight: true },
+        ],
+      },
+      {
+        title: "Where the minutes go",
+        caption: "Median seconds per videogen stage across 28 renders. Voiceover is cached by text hash, so reruns skip it.",
+        rows: [
+          { label: "Storyboard (LLM per scene)", value: 87.5, display: "88 s", highlight: true },
+          { label: "Render (HyperFrames)", value: 60.4, display: "60 s" },
+          { label: "Check + repair", value: 36.1, display: "36 s" },
+          { label: "Frame review (vision)", value: 24.2, display: "24 s" },
+          { label: "Plan video", value: 7.4, display: "7 s" },
+        ],
+      },
+    ],
+    stages: [
+      {
+        id: "write",
+        title: "Research & write",
+        points: [
+          "A brief agent turns a topic into an objective, an audience, the core \"aha\" and a word budget.",
+          "Research is the only node with tools: Tavily search, and every fact keeps its source URL and quote.",
+          "Beat count comes from a profile measured on the golden set — about 14.5 seconds a beat.",
+          "Outline, hook (five candidates, scored) and a per-beat writer, each a Google ADK LlmAgent with a Pydantic output schema.",
+        ],
+      },
+      {
+        id: "review",
+        title: "Review gate",
+        points: [
+          "A deterministic metrics node checks length, spoken duration at 150 wpm, readability, filler and preamble.",
+          "Rubric and fact-check reviewers run in parallel and meet at a JoinNode.",
+          "The gate is a pure function: PASS ships, RETRY sends only the flagged beats to an optimizer, ESCALATE ships with failures flagged.",
+          "Accuracy needs 4/5; the other six rubric dimensions need 3/5.",
+        ],
+      },
+      {
+        id: "voice",
+        title: "Voice & timing",
+        points: [
+          "A planner agent maps each metaphor to a diagrammable structure — never to stock imagery.",
+          "A pronounce step rewrites code tokens so the voiceover says them the way an engineer would.",
+          "TTS per beat returns word-level timestamps, cached by a hash of text, voice and speed.",
+          "Timing builds one global timeline and caption groups of at most four words.",
+        ],
+      },
+      {
+        id: "storyboard",
+        title: "Storyboard",
+        points: [
+          "Per scene, an LLM picks one of 12 parametrised templates and fills its slots as JSON, validated against the template's schema.",
+          "When no template fits, a model authors freeform HTML for that one scene.",
+          "The LLM names cue words; Python maps them to exact seconds. Models are bad at timestamp arithmetic.",
+          "Architecture scenes become draw.io diagrams with camera moves and focus reveals.",
+        ],
+      },
+      {
+        id: "compose",
+        title: "Compose & repair",
+        points: [
+          "Templates render to HyperFrames compositions: HTML plus a seekable GSAP timeline.",
+          "Every build runs hyperframes check plus custom lint for determinism, fonts and ids.",
+          "REPAIR re-composes only the flagged scenes. Deterministic fixers go first; the LLM handles the rest.",
+          "Repair loops have a budget, so a stubborn scene escalates instead of looping forever.",
+        ],
+      },
+      {
+        id: "render",
+        title: "Render & review",
+        points: [
+          "HyperFrames renders to MP4 in 9:16, 16:9 or 1:1, with music bed, SFX and styled captions.",
+          "ffmpeg loudnorm targets −15 LUFS, then ffprobe and ebur128 verify the result.",
+          "A vision LLM scores sampled frames for legibility, sync and clutter, scene by scene.",
+          "Weak scenes go back through compose; the best-scoring pass is the one that ships.",
+        ],
+      },
+      {
+        id: "app",
+        title: "Showrunner app",
+        points: [
+          "React SPA over FastAPI, with live run logs streamed over SSE.",
+          "A worker runs scriptwriter and videogen as subprocesses, owns their process trees and recovers after a restart. One logged run: script in 2m 10s, video in 5m 32s.",
+          "Lifecycle: draft → scripting → review → approved → rendering → ready → published. A failed run returns to its last stable state.",
+          "Everything lives in MongoDB, videos in GridFS. The app binds to 127.0.0.1 and refuses other origins.",
+        ],
+      },
+    ],
+    decisions: [
+      { title: "Control flow lives in edges", body: "Both pipelines are Google ADK 2.x Workflow graphs. Branches, retries and fan-out are edges and routes, not instructions buried in a prompt — so the gate is unit-testable without a model." },
+      { title: "Python does what LLMs can't", body: "Metrics, gates, cue timing and loudness are deterministic code. Models choose words, templates and fixes; they never do arithmetic on timestamps." },
+      { title: "Local first, frontier on demand", body: "Each agent role is routed through LiteLLM: Ollama by default, Claude where judgement matters, with automatic escalation for the writer and optimizer." },
+      { title: "Self-repair, with a budget", body: "Render checks and a vision review both feed fixes back into compose — but only for the flagged scenes, a bounded number of times, keeping the best pass." },
+      { title: "Evals before vibes", body: "Golden sets (10 scripts, 9 videos), versioned prompt files and a regression rule: a change ships only if the mean score holds and accuracy never drops." },
+      { title: "The human approves", body: "Review is a lifecycle state, not a hope. Editing an approved script creates a new version and sends it back to review." },
+    ],
+    visuals: [
+      { title: "Scene 01 · Hook", caption: "Title-hook template; the caption highlights each word as it is spoken.", light: "/projects/showrunner/still-s01.jpg", width: 720, height: 1280, portrait: true },
+      { title: "Scene 02 · Freeform", caption: "An LLM-authored scene: two APIs converge on the same plan.", light: "/projects/showrunner/still-s02.jpg", width: 720, height: 1280, portrait: true },
+      { title: "Scene 05 · Diagram", caption: "Physical planner: broadcast vs sort-merge join, built beat by beat.", light: "/projects/showrunner/still-s05.jpg", width: 720, height: 1280, portrait: true },
+      { title: "Scene 10 · Code", caption: "Code-block template, chosen when the script calls for a snippet.", light: "/projects/showrunner/still-s10.jpg", width: 720, height: 1280, portrait: true },
+      { title: "App · Library", caption: "Every piece of content and its lifecycle state: draft, needs review, ready to render, video ready.", light: "/projects/showrunner/app-library.jpg", dark: "/projects/showrunner/app-library.jpg", width: 1172, height: 776 },
+      { title: "App · Video", caption: "A finished reel with its review score, loudness and per-scene notes from the vision reviewer.", light: "/projects/showrunner/app-video.jpg", dark: "/projects/showrunner/app-video.jpg", width: 1172, height: 776 },
+      { title: "App · Run log", caption: "Live over SSE: frame review flags scene 7, the LLM re-authors it, only that scene re-renders, and the mean score reaches 4.2.", light: "/projects/showrunner/app-runlog.jpg", dark: "/projects/showrunner/app-runlog.jpg", width: 767, height: 776 },
+    ],
+    stack: ["Google ADK 2.x", "LiteLLM", "Ollama", "Claude", "Tavily", "Pydantic", "HyperFrames", "GSAP", "draw.io", "ffmpeg", "FastAPI", "SSE", "React", "Vite", "shadcn/ui", "MongoDB + GridFS", "Docker", "uv", "pytest"],
+  },
   {
     slug: "pgvector-benchmark",
     title: "pgvector Index Benchmark",

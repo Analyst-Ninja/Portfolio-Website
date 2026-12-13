@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { caseStudies, projects } from "@/data/portfolioData";
 import { cn } from "@/lib/utils";
-import ProjectCard, { ACCENTS } from "./ProjectCard";
+import ProjectCard, { ACCENTS, RepoLink } from "./ProjectCard";
 import SectionTitle from "./SectionTitle";
 
 export default function Work() {
@@ -98,15 +98,25 @@ export default function Work() {
           </div>
         </article>
 
-        {/* Case-study projects: swipe row on mobile, 2×2 grid from md up */}
+        {/* Case-study projects: swipe row on mobile, 2-col grid from md up */}
         <div className="mt-8 flex items-center justify-between md:hidden">
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">Case studies</p>
           <span className="font-mono text-[11px] text-muted-foreground">swipe →</span>
         </div>
         <div className="no-scrollbar -mx-4 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 sm:-mx-8 sm:px-8 md:mx-0 md:mt-5 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0">
-          {featured.map((p, i) => (
-            <ProjectCard key={p.slug} project={p} index={i + 2} className="w-[85%] shrink-0 snap-start sm:w-[60%] md:w-auto" />
-          ))}
+          {featured.map((p, i) => {
+            // An odd count leads with one wide spotlight card so the 2-col grid has no orphan.
+            const wide = i === 0 && featured.length % 2 === 1;
+            return (
+              <ProjectCard
+                key={p.slug}
+                project={p}
+                index={i + 2}
+                wide={wide}
+                className={cn("w-[85%] shrink-0 snap-start sm:w-[60%] md:w-auto", wide && "md:col-span-2")}
+              />
+            );
+          })}
         </div>
 
         {/* Remaining builds, collapsed */}
@@ -133,9 +143,7 @@ export default function Work() {
                 </p>
                 <p className="text-sm leading-relaxed text-muted-foreground">{p.summary}</p>
                 <div className="flex gap-4 text-sm">
-                  <a href={p.repo} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium hover:text-signal">
-                    Code <ArrowUpRight className="size-4" />
-                  </a>
+                  <RepoLink repo={p.repo} />
                   {p.live ? (
                     <a href={p.live} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium hover:text-signal">
                       Live app <ExternalLink className="size-3.5" />

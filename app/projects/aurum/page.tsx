@@ -111,7 +111,7 @@ export default function AurumCaseStudy() {
         {/* Stages */}
         <section className="border-y bg-card/30 py-16 sm:py-24">
           <div className="container-page">
-            <SectionTitle index="02" eyebrow="How it works" title="Four layers, each with a job." />
+            <SectionTitle index="02" eyebrow="How it works" title="Five layers, each with a job." />
             <Tabs defaultValue={cs.stages[0].id} data-reveal>
               <TabsList>
                 {cs.stages.map((s) => (

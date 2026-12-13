@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Lock, Maximize2 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import SectionTitle from "@/components/SectionTitle";
 import SiteMotion from "@/components/motion/SiteMotion";
-import { projectCaseStudies, type Comparison, type Impact, type Visual } from "@/data/portfolioData";
+import { projectCaseStudies, type Comparison, type Impact, type Showcase, type Visual } from "@/data/portfolioData";
 import { cn } from "@/lib/utils";
 
 // AURUM has its own route; only these slugs exist here.
@@ -63,14 +63,21 @@ function ComparisonCard({ c }: { c: Comparison }) {
 function VisualCard({ v }: { v: Visual }) {
   const body = (
     <>
-      <div className={cn("flex items-center justify-center p-3 sm:p-5", v.dark ? "bg-background/60" : "bg-white")}>
+      <div className={cn("flex flex-1 items-center justify-center p-3 sm:p-5", v.portrait ? "bg-background/60" : v.dark ? "bg-background/60" : "bg-white")}>
         {v.dark ? (
           <>
             <Image src={v.dark} alt={v.title} width={v.width} height={v.height} sizes="(min-width: 768px) 50vw, 100vw" className="hidden h-auto max-h-[520px] w-full rounded-md object-contain dark:block" />
             <Image src={v.light} alt={v.title} width={v.width} height={v.height} sizes="(min-width: 768px) 50vw, 100vw" className="h-auto max-h-[520px] w-full rounded-md object-contain dark:hidden" />
           </>
         ) : (
-          <Image src={v.light} alt={v.title} width={v.width} height={v.height} sizes="(min-width: 768px) 50vw, 100vw" className="h-auto max-h-[520px] w-full object-contain" />
+          <Image
+            src={v.light}
+            alt={v.title}
+            width={v.width}
+            height={v.height}
+            sizes={v.portrait ? "(min-width: 1024px) 25vw, 50vw" : "(min-width: 768px) 50vw, 100vw"}
+            className={cn("h-auto max-h-[520px] w-full object-contain", v.portrait && "rounded-xl shadow-lg")}
+          />
         )}
       </div>
       <figcaption className="border-t px-5 py-4">
@@ -91,6 +98,51 @@ function VisualCard({ v }: { v: Visual }) {
     <figure data-reveal className={cls}>
       {body}
     </figure>
+  );
+}
+
+function ShowcaseSection({ s, index }: { s: Showcase; index: string }) {
+  return (
+    <section className="relative overflow-hidden border-y bg-card/30 py-16 sm:py-24">
+      <div aria-hidden className="pointer-events-none absolute left-1/4 top-1/2 h-[520px] w-[520px] -translate-y-1/2 rounded-full bg-(--pa)/15 blur-[140px]" />
+      <div className="container-page relative grid items-center gap-12 md:grid-cols-[auto_1fr] md:gap-16">
+        {/* Phone frame */}
+        <div data-reveal className="mx-auto w-full max-w-[300px] sm:max-w-[320px]">
+          <div className="relative rounded-[2.75rem] border-[10px] border-foreground/90 bg-black shadow-[0_40px_120px_-30px_color-mix(in_srgb,var(--pa)_60%,transparent)]">
+            <div aria-hidden className="absolute left-1/2 top-2 z-10 h-5 w-20 -translate-x-1/2 rounded-full bg-black" />
+            <video
+              src={s.video}
+              poster={s.poster}
+              controls
+              playsInline
+              preload="none"
+              className="aspect-[9/16] w-full rounded-[2rem] bg-black object-cover"
+              aria-label={s.title}
+            />
+          </div>
+        </div>
+
+        <div>
+          <p data-reveal className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
+            <span className="text-(--pa)">{index}</span> {s.eyebrow}
+          </p>
+          <h2 data-reveal className="mt-4 font-display text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">
+            {s.title}
+          </h2>
+          <p data-reveal className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">
+            {s.caption}
+          </p>
+          <dl className="mt-10 grid max-w-xl grid-cols-2 gap-px overflow-hidden rounded-2xl border bg-border">
+            {s.facts.map((f) => (
+              <div key={f.label} data-reveal className="flex flex-col-reverse bg-background p-5">
+                <dt className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">{f.label}</dt>
+                <dd className="font-display text-xl font-semibold tracking-tight sm:text-2xl">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -135,11 +187,17 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
               {cs.problem}
             </p>
             <div data-reveal className="mt-10 flex flex-wrap gap-3">
-              <Button asChild size="lg">
-                <a href={cs.repo} target="_blank" rel="noreferrer">
-                  View on GitHub <ArrowUpRight />
-                </a>
-              </Button>
+              {cs.repo ? (
+                <Button asChild size="lg">
+                  <a href={cs.repo} target="_blank" rel="noreferrer">
+                    View on GitHub <ArrowUpRight />
+                  </a>
+                </Button>
+              ) : (
+                <span className="inline-flex h-10 items-center gap-2 rounded-md border border-dashed px-6 text-sm text-muted-foreground">
+                  <Lock className="size-4" /> Private repo
+                </span>
+              )}
               <Button asChild size="lg" variant="outline">
                 <a href="#architecture">
                   See the architecture <ArrowRight />
@@ -171,6 +229,9 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
             ))}
           </dl>
         </section>
+
+        {/* Showcase: a real output, when the project has one */}
+        {cs.showcase ? <ShowcaseSection s={cs.showcase} index={idx()} /> : null}
 
         {/* Architecture */}
         <section id="architecture" className="scroll-mt-20 py-16 sm:py-24">
@@ -251,11 +312,28 @@ export default async function ProjectCaseStudyPage({ params }: Props) {
           <section className="pb-16 sm:pb-24">
             <div className="container-page">
               <SectionTitle index={idx()} eyebrow="Evidence" title="Straight from the repo." />
-              <div className={cn("grid gap-5", cs.visuals.length > 1 && "md:grid-cols-2")}>
-                {cs.visuals.map((v) => (
-                  <VisualCard key={v.title} v={v} />
-                ))}
-              </div>
+              {(() => {
+                const tall = cs.visuals.filter((v) => v.portrait);
+                const wide = cs.visuals.filter((v) => !v.portrait);
+                return (
+                  <div className="space-y-5">
+                    {tall.length ? (
+                      <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
+                        {tall.map((v) => (
+                          <VisualCard key={v.title} v={v} />
+                        ))}
+                      </div>
+                    ) : null}
+                    {wide.length ? (
+                      <div className={cn("grid gap-5", wide.length > 1 && "md:grid-cols-2", wide.length === 3 && "lg:grid-cols-3")}>
+                        {wide.map((v) => (
+                          <VisualCard key={v.title} v={v} />
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })()}
             </div>
           </section>
         ) : null}

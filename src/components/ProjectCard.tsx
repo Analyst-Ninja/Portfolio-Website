@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, ExternalLink } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ExternalLink, Lock } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,6 +17,7 @@ export const ACCENTS: Record<Accent, string> = {
   api: "bg-indigo-400",
   realtime: "bg-rose-400",
   product: "bg-emerald-400",
+  ai: "bg-fuchsia-400",
 };
 
 const MAX_CHIPS = 4;
@@ -25,12 +26,16 @@ export default function ProjectCard({
   project,
   index,
   className,
+  wide = false,
 }: {
   project: Project;
   index: number;
   className?: string;
+  /** Spotlight layout from md up: every highlight and more chips. */
+  wide?: boolean;
 }) {
   const p = project;
+  const chips = wide ? p.stack : p.stack.slice(0, MAX_CHIPS);
   return (
     <Card
       data-reveal
@@ -52,37 +57,58 @@ export default function ProjectCard({
             <span className={cn("size-2 rounded-full", ACCENTS[p.accent])} />
             {String(index).padStart(2, "0")} · {p.year}
           </span>
-          <Badge variant={p.status === "Live Demo" ? "default" : "outline"} className="font-mono font-normal">
-            {p.status}
-          </Badge>
+          <span className="flex items-center gap-1.5">
+            {p.badge ? (
+              <Badge className={cn("font-mono font-normal text-black", ACCENTS[p.accent])}>{p.badge}</Badge>
+            ) : null}
+            <Badge variant={p.status === "Live Demo" ? "default" : "outline"} className="font-mono font-normal">
+              {p.status}
+            </Badge>
+          </span>
         </div>
-        <CardTitle className="mt-2 font-display text-xl tracking-tight">{p.title}</CardTitle>
+        <CardTitle className={cn("mt-2 font-display text-xl tracking-tight", wide && "md:text-3xl")}>{p.title}</CardTitle>
       </CardHeader>
 
       <CardContent className="flex flex-1 flex-col gap-3">
-        <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground" title={p.summary}>
+        <p className={cn("line-clamp-2 text-sm leading-relaxed text-muted-foreground", wide && "md:line-clamp-none md:max-w-3xl")} title={p.summary}>
           {p.summary}
         </p>
-        <p className="flex gap-2 font-mono text-xs leading-relaxed text-signal">
+        {wide ? (
+          <ul className="hidden gap-x-6 gap-y-2 md:grid md:grid-cols-3">
+            {p.highlights.map((h) => (
+              <li key={h} className="flex gap-2 font-mono text-xs leading-relaxed text-signal">
+                <span aria-hidden>→</span>
+                {h}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <p className={cn("flex gap-2 font-mono text-xs leading-relaxed text-signal", wide && "md:hidden")}>
           <span aria-hidden>→</span>
           {p.highlights[0]}
         </p>
         <div className="mt-auto flex flex-wrap gap-1.5 pt-2">
-          {p.stack.slice(0, MAX_CHIPS).map((s) => (
-            <span key={s} className="rounded-full border px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+          {chips.map((s, i) => (
+            <span
+              key={s}
+              className={cn(
+                "rounded-full border px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground",
+                i >= MAX_CHIPS && "hidden md:inline"
+              )}
+            >
               {s}
             </span>
           ))}
           {p.stack.length > MAX_CHIPS ? (
-            <span className="px-1 py-0.5 font-mono text-[11px] text-muted-foreground">+{p.stack.length - MAX_CHIPS}</span>
+            <span className={cn("px-1 py-0.5 font-mono text-[11px] text-muted-foreground", wide && "md:hidden")}>
+              +{p.stack.length - MAX_CHIPS}
+            </span>
           ) : null}
         </div>
       </CardContent>
 
       <CardFooter className="gap-5 border-t pt-4 text-sm">
-        <a href={p.repo} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium hover:text-signal">
-          Code <ArrowUpRight className="size-4" />
-        </a>
+        <RepoLink repo={p.repo} />
         {p.caseStudy ? (
           <Link href={p.caseStudy} className="inline-flex items-center gap-1 font-medium text-signal hover:underline underline-offset-4">
             Case study <ArrowRight className="size-4" />
@@ -95,5 +121,21 @@ export default function ProjectCard({
         ) : null}
       </CardFooter>
     </Card>
+  );
+}
+
+/** "Code" link, or a muted "Private repo" label when the repo isn't public. */
+export function RepoLink({ repo }: { repo?: string }) {
+  if (!repo) {
+    return (
+      <span className="inline-flex items-center gap-1 text-muted-foreground">
+        <Lock className="size-3.5" /> Private repo
+      </span>
+    );
+  }
+  return (
+    <a href={repo} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium hover:text-signal">
+      Code <ArrowUpRight className="size-4" />
+    </a>
   );
 }
